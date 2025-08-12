@@ -4,29 +4,103 @@ import { z } from "zod";
 import { proxyRequestSchema } from "@shared/schema";
 import * as cheerio from "cheerio";
 
-// Ad blocking selectors - common ad and tracking elements
+// Enhanced ad blocking selectors - common ad and tracking elements
 const AD_SELECTORS = [
-  '.ad', '.ads', '.advertisement', '.banner-ad',
+  // Basic ad classes
+  '.ad', '.ads', '.advertisement', '.banner-ad', '.advert',
   '[class*="ad-"]', '[id*="ad-"]', '[class*="ads-"]', '[id*="ads-"]',
-  '.google-ads', '.adsense', '.adnxs', '.doubleclick',
-  '[class*="sponsored"]', '[class*="promotion"]',
-  '.popup', '.overlay', '.modal-ad',
+  '[class*="advert"]', '[id*="advert"]',
+  
+  // Google Ads
+  '.google-ads', '.adsense', '.adnxs', '.doubleclick', '.gpt-ad',
+  'ins.adsbygoogle', '.adsbygoogle',
+  
+  // Sponsored content
+  '[class*="sponsored"]', '[class*="promotion"]', '[class*="promo"]',
+  '[data-ad]', '[data-advertisement]', '[data-sponsor]',
+  
+  // Social media ads
+  '[data-testid*="ad"]', '[data-testid*="sponsor"]',
+  '.promoted-tweet', '.sponsored-post',
+  
+  // Popup and overlay ads
+  '.popup', '.overlay', '.modal-ad', '.interstitial',
+  '[class*="popup"]', '[class*="overlay"]',
+  
+  // Video ads
+  '.video-ad', '.preroll-ad', '.midroll-ad',
+  
+  // Banner positions
+  '.header-ad', '.sidebar-ad', '.footer-ad', '.banner',
+  '.leaderboard', '.skyscraper', '.rectangle',
+  
+  // Cookie and privacy notices (often used for tracking)
+  '[class*="cookie-banner"]', '[class*="cookie-notice"]',
+  '[class*="privacy-notice"]', '[class*="gdpr"]',
+  
+  // Iframe ads
   'iframe[src*="doubleclick"]', 'iframe[src*="googlesyndication"]',
   'iframe[src*="googleadservices"]', 'iframe[src*="amazon-adsystem"]',
-  '[class*="cookie-banner"]', '[class*="cookie-notice"]',
-  'script[src*="googletag"]', 'script[src*="adsystem"]'
+  'iframe[src*="facebook.com/tr"]', 'iframe[src*="outbrain"]',
+  'iframe[src*="taboola"]', 'iframe[src*="criteo"]',
+  
+  // Script tags
+  'script[src*="googletag"]', 'script[src*="adsystem"]',
+  'script[src*="doubleclick"]', 'script[src*="outbrain"]'
 ];
 
-// Tracking script patterns to remove
+// Enhanced tracking script patterns to remove
 const TRACKING_PATTERNS = [
+  // Google tracking
   /google-analytics/i,
   /googletagmanager/i,
-  /facebook\.net/i,
-  /doubleclick/i,
   /googlesyndication/i,
+  /googleadservices/i,
+  /doubleclick/i,
+  
+  // Social media tracking
+  /facebook\.net/i,
+  /connect\.facebook/i,
+  /twitter\.com\/i\/jot/i,
+  /linkedin\.com\/li/i,
+  /pinterest\.com\/ct/i,
+  
+  // Amazon tracking
   /amazon-adsystem/i,
+  /assoc-amazon/i,
+  
+  // Content recommendation networks
   /outbrain/i,
-  /taboola/i
+  /taboola/i,
+  /zemanta/i,
+  /revcontent/i,
+  
+  // Analytics and heat mapping
+  /hotjar/i,
+  /crazyegg/i,
+  /mouseflow/i,
+  /fullstory/i,
+  /logrocket/i,
+  
+  // Ad networks
+  /adsense/i,
+  /criteo/i,
+  /rubicon/i,
+  /pubmatic/i,
+  /openx/i,
+  /adsystem/i,
+  
+  // Marketing automation
+  /marketo/i,
+  /pardot/i,
+  /hubspot/i,
+  /mailchimp/i,
+  
+  // Conversion tracking
+  /conversion/i,
+  /pixel/i,
+  /beacon/i,
+  /track/i
 ];
 
 function removeAds(html: string): { cleanHtml: string; blockedCount: number } {
@@ -225,6 +299,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
+      // Add JavaScript to ensure consistent link interception in preview mode
+      const previewProxyScript = `
+        <script>
+          (function() {
+            const currentBaseUrl = '${currentBaseUrl}';
+            const currentUrl = '${url}';
+            
+            // Function to convert URL to proxy URL
+            function makeProxyUrl(url) {
+              if (url.startsWith('#') || url.startsWith('javascript:') || url.startsWith('mailto:') || url.startsWith('tel:')) {
+                return url;
+              }
+              
+              let absoluteUrl;
+              if (url.startsWith('http') || url.startsWith('//')) {
+                absoluteUrl = url.startsWith('//') ? 'https:' + url : url;
+              } else {
+                try {
+                  absoluteUrl = new URL(url, currentUrl).href;
+                } catch (e) {
+                  return url;
+                }
+              }
+              return currentBaseUrl + '/proxy-navigate?url=' + encodeURIComponent(absoluteUrl);
+            }
+            
+            // Intercept all click events
+            document.addEventListener('click', function(e) {
+              const target = e.target.closest('a');
+              if (target && target.href) {
+                const originalHref = target.getAttribute('href');
+                if (originalHref && !originalHref.includes('/proxy-navigate?url=')) {
+                  e.preventDefault();
+                  const proxyUrl = makeProxyUrl(originalHref);
+                  window.open(proxyUrl, '_blank');
+                }
+              }
+            }, true);
+          })();
+        </script>
+      `;
+
+      html = html.replace('</head>', previewProxyScript + '</head>');
       html = $.html();
 
       res.json({
@@ -368,6 +485,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
+      // Add JavaScript to intercept dynamic links and ensure all navigation goes through proxy
+      const proxyScript = `
+        <script>
+          (function() {
+            const currentBaseUrl = '${currentBaseUrl}';
+            const currentUrl = '${targetUrl}';
+            
+            // Function to convert URL to proxy URL
+            function makeProxyUrl(url) {
+              if (url.startsWith('#') || url.startsWith('javascript:') || url.startsWith('mailto:') || url.startsWith('tel:')) {
+                return url;
+              }
+              
+              let absoluteUrl;
+              if (url.startsWith('http') || url.startsWith('//')) {
+                absoluteUrl = url.startsWith('//') ? 'https:' + url : url;
+              } else {
+                try {
+                  absoluteUrl = new URL(url, currentUrl).href;
+                } catch (e) {
+                  return url;
+                }
+              }
+              return currentBaseUrl + '/proxy-navigate?url=' + encodeURIComponent(absoluteUrl);
+            }
+            
+            // Intercept all click events
+            document.addEventListener('click', function(e) {
+              const target = e.target.closest('a');
+              if (target && target.href) {
+                const originalHref = target.getAttribute('href');
+                if (originalHref && !originalHref.includes('/proxy-navigate?url=')) {
+                  e.preventDefault();
+                  const proxyUrl = makeProxyUrl(originalHref);
+                  if (target.target === '_blank' || e.ctrlKey || e.metaKey) {
+                    window.open(proxyUrl, '_blank');
+                  } else {
+                    window.location.href = proxyUrl;
+                  }
+                }
+              }
+            }, true);
+            
+            // Intercept dynamically added links
+            const observer = new MutationObserver(function(mutations) {
+              mutations.forEach(function(mutation) {
+                if (mutation.addedNodes) {
+                  mutation.addedNodes.forEach(function(node) {
+                    if (node.nodeType === 1) { // Element node
+                      // Check if the node itself is a link
+                      if (node.tagName === 'A' && node.href) {
+                        const originalHref = node.getAttribute('href');
+                        if (originalHref && !originalHref.includes('/proxy-navigate?url=')) {
+                          node.href = makeProxyUrl(originalHref);
+                        }
+                      }
+                      // Check for links within the node
+                      const links = node.querySelectorAll ? node.querySelectorAll('a[href]') : [];
+                      links.forEach(function(link) {
+                        const originalHref = link.getAttribute('href');
+                        if (originalHref && !originalHref.includes('/proxy-navigate?url=')) {
+                          link.href = makeProxyUrl(originalHref);
+                        }
+                      });
+                    }
+                  });
+                }
+              });
+            });
+            
+            observer.observe(document.body, {
+              childList: true,
+              subtree: true
+            });
+          })();
+        </script>
+      `;
+
       // Add navigation indicator
       const indicator = `
         <div style="position: fixed; top: 0; left: 0; right: 0; background: #1e40af; color: white; padding: 8px 16px; font-size: 14px; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
@@ -379,7 +574,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               <span>ProxyBrowse - Secured & Ad-Free</span>
             </div>
             <div style="font-family: monospace; font-size: 12px; opacity: 0.8;">
-              ${urlObj.hostname}
+              ${urlObj.hostname} • ${result.blockedCount} ads blocked
             </div>
           </div>
         </div>
@@ -387,6 +582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       `;
 
       html = html.replace('<body>', '<body>' + indicator);
+      html = html.replace('</head>', proxyScript + '</head>');
 
       res.setHeader('Content-Type', 'text/html');
       res.send($.html());

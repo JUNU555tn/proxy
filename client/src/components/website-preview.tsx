@@ -69,38 +69,41 @@ export default function WebsitePreview({ result, onGoBack, onRefresh }: WebsiteP
       </div>
       
       <div className="relative">
-        <div className="p-6 text-center">
-          <div className="max-w-md mx-auto">
-            <div className="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Monitor className="w-8 h-8 text-primary" />
+        <div className="flex items-center justify-between p-4 bg-gray-50 border-b">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-primary bg-opacity-10 rounded-full flex items-center justify-center">
+              <Monitor className="w-4 h-4 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Website Ready</h3>
-            <p className="text-gray-600 text-sm mb-6">
-              Your website has been processed and is ready to browse. All ads have been blocked and links are secured through our proxy.
-            </p>
-            <div className="space-y-3">
-              <Button 
-                onClick={handleOpenProxied}
-                className="w-full bg-primary hover:bg-blue-700"
-              >
-                <Monitor className="w-4 h-4 mr-2" />
-                Browse with Full Proxy Protection
-              </Button>
-              <Button 
-                onClick={handleOpenInNewTab}
-                variant="outline"
-                className="w-full"
-              >
-                <ExternalLink className="w-4 h-4 mr-2" />
-                Open Original Website
-              </Button>
-            </div>
-            <div className="mt-4 p-3 bg-success bg-opacity-10 rounded-lg">
-              <div className="text-sm text-success">
-                ✓ {result.blockedAdsCount} ads and trackers blocked
-              </div>
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900">Website Processed</h3>
+              <p className="text-xs text-gray-600">{result.blockedAdsCount} ads blocked</p>
             </div>
           </div>
+          <div className="space-x-2">
+            <Button 
+              onClick={handleOpenProxied}
+              size="sm"
+              className="bg-primary hover:bg-blue-700"
+            >
+              <Monitor className="w-4 h-4 mr-1" />
+              Browse Safely
+            </Button>
+          </div>
+        </div>
+        
+        <div className="relative bg-white" style={{ height: '500px' }}>
+          <iframe
+            src={`/proxy-navigate?url=${encodeURIComponent(result.url)}`}
+            className="w-full h-full border-0"
+            title={result.title || 'Website Preview'}
+            sandbox="allow-same-origin allow-scripts allow-forms allow-navigation"
+          />
+        </div>
+        
+        <div className="p-3 bg-gray-50 border-t text-center">
+          <p className="text-xs text-gray-600">
+            Click any link in the preview above to browse with full ad-blocking protection.
+          </p>
         </div>
       </div>
     </div>
