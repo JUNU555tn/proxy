@@ -14,7 +14,7 @@ export default function WebsitePreview({ result, onGoBack, onRefresh }: WebsiteP
   };
 
   const handleOpenProxied = () => {
-    const proxyUrl = `/proxy-navigate?url=${encodeURIComponent(result.url)}`;
+    const proxyUrl = `/api/navigate?url=${encodeURIComponent(result.url)}`;
     window.open(proxyUrl, '_blank');
   };
 
@@ -93,10 +93,10 @@ export default function WebsitePreview({ result, onGoBack, onRefresh }: WebsiteP
         
         <div className="relative bg-white" style={{ height: '500px' }}>
           <iframe
-            src={`/proxy-navigate?url=${encodeURIComponent(result.url)}`}
+            src={`/api/navigate?url=${encodeURIComponent(result.url)}`}
             className="w-full h-full border-0"
             title={result.title || 'Website Preview'}
-            sandbox="allow-same-origin allow-scripts allow-forms allow-navigation"
+            sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation"
           />
         </div>
         

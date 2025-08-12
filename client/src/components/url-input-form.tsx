@@ -32,7 +32,13 @@ export default function UrlInputForm({
 
   const proxyMutation = useMutation({
     mutationFn: async (proxyData: any) => {
-      const response = await apiRequest("POST", "/api/proxy", proxyData);
+      const response = await fetch("/api/proxy", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(proxyData),
+      });
       return response.json();
     },
     onSuccess: (data: ProxyResponse) => {
