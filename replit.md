@@ -12,6 +12,9 @@ ProxyBrowse is a full-stack web proxy application that allows users to browse we
 - **Navigation Indicator**: Added visual indicator showing proxy status and current website
 - **Resource Caching**: Implemented caching for CSS, JavaScript, and image resources
 - **Form Handling**: Full support for form submissions through the proxy
+- **Vercel Deployment Configuration**: Created complete Vercel deployment setup with serverless functions
+- **Serverless API Functions**: Converted proxy endpoints to Vercel serverless functions (`/api/proxy`, `/api/navigate`)
+- **Production-Ready Build**: Configured proper build system for Vercel deployment with static file serving
 
 ## User Preferences
 
