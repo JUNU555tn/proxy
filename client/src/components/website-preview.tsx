@@ -1,4 +1,4 @@
-import { ArrowLeft, RotateCcw, ExternalLink, Lock } from "lucide-react";
+import { ArrowLeft, RotateCcw, ExternalLink, Lock, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ProxyResponse } from "@shared/schema";
 
@@ -11,6 +11,11 @@ interface WebsitePreviewProps {
 export default function WebsitePreview({ result, onGoBack, onRefresh }: WebsitePreviewProps) {
   const handleOpenInNewTab = () => {
     window.open(result.url, '_blank');
+  };
+
+  const handleOpenProxied = () => {
+    const proxyUrl = `/proxy-navigate?url=${encodeURIComponent(result.url)}`;
+    window.open(proxyUrl, '_blank');
   };
 
   return (
@@ -38,14 +43,25 @@ export default function WebsitePreview({ result, onGoBack, onRefresh }: WebsiteP
             size="sm"
             onClick={onRefresh}
             className="p-2 hover:bg-gray-100"
+            title="Refresh"
           >
             <RotateCcw className="w-4 h-4 text-gray-600" />
           </Button>
           <Button
             variant="ghost"
             size="sm"
+            onClick={handleOpenProxied}
+            className="p-2 hover:bg-gray-100"
+            title="Open in full proxy mode"
+          >
+            <Monitor className="w-4 h-4 text-gray-600" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={handleOpenInNewTab}
             className="p-2 hover:bg-gray-100"
+            title="Open original website"
           >
             <ExternalLink className="w-4 h-4 text-gray-600" />
           </Button>
@@ -53,11 +69,39 @@ export default function WebsitePreview({ result, onGoBack, onRefresh }: WebsiteP
       </div>
       
       <div className="relative">
-        <div 
-          className="min-h-96 bg-white overflow-auto"
-          dangerouslySetInnerHTML={{ __html: result.content }}
-          style={{ height: '600px' }}
-        />
+        <div className="p-6 text-center">
+          <div className="max-w-md mx-auto">
+            <div className="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Monitor className="w-8 h-8 text-primary" />
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Website Ready</h3>
+            <p className="text-gray-600 text-sm mb-6">
+              Your website has been processed and is ready to browse. All ads have been blocked and links are secured through our proxy.
+            </p>
+            <div className="space-y-3">
+              <Button 
+                onClick={handleOpenProxied}
+                className="w-full bg-primary hover:bg-blue-700"
+              >
+                <Monitor className="w-4 h-4 mr-2" />
+                Browse with Full Proxy Protection
+              </Button>
+              <Button 
+                onClick={handleOpenInNewTab}
+                variant="outline"
+                className="w-full"
+              >
+                <ExternalLink className="w-4 h-4 mr-2" />
+                Open Original Website
+              </Button>
+            </div>
+            <div className="mt-4 p-3 bg-success bg-opacity-10 rounded-lg">
+              <div className="text-sm text-success">
+                ✓ {result.blockedAdsCount} ads and trackers blocked
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

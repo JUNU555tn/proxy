@@ -2,7 +2,16 @@
 
 ## Overview
 
-ProxyBrowse is a full-stack web proxy application that allows users to browse websites through a secure proxy server with built-in ad blocking capabilities. The application provides a clean, modern interface for users to enter URLs, configure proxy settings, and view web content with enhanced privacy and security features.
+ProxyBrowse is a full-stack web proxy application that allows users to browse websites through a secure proxy server with built-in ad blocking capabilities. The application provides seamless navigation where all links on proxied websites are automatically routed through the proxy, ensuring complete ad-blocking and privacy protection across the entire browsing session. Users can enter URLs, configure proxy settings, and browse websites with all external links staying within the proxy environment.
+
+## Recent Changes (August 12, 2025)
+
+- **Enhanced URL Rewriting System**: Implemented comprehensive URL rewriting that routes all website links through the proxy
+- **New Proxy Navigation Endpoints**: Added `/proxy-navigate`, `/proxy-resource`, and `/proxy-form` endpoints for seamless browsing
+- **Complete Link Interception**: All links, images, CSS, JavaScript, and forms are automatically proxied
+- **Navigation Indicator**: Added visual indicator showing proxy status and current website
+- **Resource Caching**: Implemented caching for CSS, JavaScript, and image resources
+- **Form Handling**: Full support for form submissions through the proxy
 
 ## User Preferences
 

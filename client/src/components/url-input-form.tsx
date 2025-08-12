@@ -89,7 +89,8 @@ export default function UrlInputForm({
       adBlockEnabled: settings.adBlockEnabled,
       javascriptEnabled: settings.javascriptEnabled,
       userAgent: settings.userAgent,
-      proxyRegion: settings.proxyRegion
+      proxyRegion: settings.proxyRegion,
+      baseUrl: window.location.origin
     });
   };
 

@@ -6,6 +6,7 @@ export const proxyRequestSchema = z.object({
   javascriptEnabled: z.boolean().default(true),
   userAgent: z.string().default("chrome"),
   proxyRegion: z.string().default("auto"),
+  baseUrl: z.string().optional(),
 });
 
 export const proxyResponseSchema = z.object({
